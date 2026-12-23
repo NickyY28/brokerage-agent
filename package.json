@@ -1,0 +1,45 @@
+{
+  "name": "broker-agent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "NODE_ENV=development concurrently -k 'tsx watch apps/api/main.ts' 'tsx watch apps/worker/main.ts'",
+    "build": "prisma generate && tsc --noEmit && nx run-many -t build",
+    "start": "NODE_ENV=production concurrently -k 'node dist/api.mjs' 'node dist/worker.mjs'",
+    "db:up": "docker compose up -d --wait && prisma db push",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "node --env-file=.env --import tsx tests/browser.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.2",
+    "@tanstack/react-router": "^1.132.0",
+    "@trpc/client": "^11.7.0",
+    "@trpc/server": "^11.7.0",
+    "bullmq": "^5.65.0",
+    "concurrently": "^9.2.5",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "mupdf": "^1.28.6",
+    "openai": "^6.49.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tesseract.js": "^7.0.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.27.0",
+    "nx": "22.5.1",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3",
+    "prisma": "6.19.2",
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

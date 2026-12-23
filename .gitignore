@@ -1,0 +1,11 @@
+.env*
+*.sqlite*
+.DS_Store
+*.traineddata
+node_modules/
+dist/
+.nx/
+.local/
+!.env.example
+!.env.production.example
+results/
