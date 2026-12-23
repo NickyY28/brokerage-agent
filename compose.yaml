@@ -1,0 +1,51 @@
+name: broker-agent
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        login=$${DATABASE_URL#*://}
+        export POSTGRES_USER=$${login%%:*}
+        credentials=$${login#*:}
+        database=$${DATABASE_URL##*/}
+        export POSTGRES_DB=$${database%%\?*}
+        export POSTGRES_PASSWORD=$${credentials%%@*}
+        unset DATABASE_URL
+        exec docker-entrypoint.sh postgres
+    ports:
+      - "127.0.0.1:${PG_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'login=$${DATABASE_URL#*://}; pg_isready -U "$${login%%:*}"']
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+volumes:
+  pgdata:
+  redisdata:
