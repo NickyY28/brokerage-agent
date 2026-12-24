@@ -1,0 +1,8 @@
+{
+  "name": "api",
+  "targets": {
+    "build": {
+      "command": "esbuild apps/api/main.ts --platform=node --format=esm --packages=external --bundle --outfile=dist/api.mjs"
+    }
+  }
+}
