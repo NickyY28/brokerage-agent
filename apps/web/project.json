@@ -1,0 +1,8 @@
+{
+  "name": "web",
+  "targets": {
+    "build": {
+      "command": "vite build apps/web --outDir ../../dist/web --emptyOutDir"
+    }
+  }
+}
