@@ -1,0 +1,8 @@
+{
+  "name": "worker",
+  "targets": {
+    "build": {
+      "command": "esbuild apps/worker/main.ts --platform=node --format=esm --packages=external --bundle --outfile=dist/worker.mjs && esbuild apps/worker/engine.ts --platform=node --format=esm --packages=external --bundle --outfile=dist/engine.mjs"
+    }
+  }
+}
