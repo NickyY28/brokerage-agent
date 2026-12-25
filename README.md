@@ -1,14 +1,28 @@
-# Insurance Rater Agent Challenge
+# Broker Agent
 
-This starter bundle contains the source files needed to build and test the challenge locally. The completed submission must also meet the hosted frontend, browser upload, and saved-run history requirements in `challenge.md`.
+Review private-car brokerage from a policy PDF and the [supplied commission grids](raters/). Open a decision to check the policy pages, mapping rows, rate cells and exceptions behind each percentage. [Challenge brief](challenge.md)
 
-## Contents
+## Run locally
 
-- `challenge.md` - domain primer, complete task, output contract, evaluation criteria and submission instructions.
-- `sample-policies/` - four de-identified motor-policy PDFs, including an HDFC ERGO comprehensive policy and a Go Digit stand-alone TP policy.
-- `raters/` - the four matching original-format brokerage grids: three XLSX workbooks and one PDF.
-- `MANIFEST.json` - SHA-256 checksum and byte size for every bundled file.
+Use Node 22.18+ on the 22.x line, pnpm 10.28.2 and Docker Compose. From the project root, follow [first-time setup](docs/setup.md) for environment variables, OCR data and sample reports. A fresh checkout may omit `results/`, which the API requires at startup.
 
-Start with the OD/TP and commission-grid primer in `challenge.md`, then point your implementation at a file under `sample-policies/` and the local `raters/` directory. Treat the commission grids as authoritative and do not hard-code answers for the supplied policies.
+~~~sh
+pnpm db:up
+pnpm dev
+~~~
 
-The workbook and PDF metadata in this bundle has been sanitized. The original grid layouts, formulas, cached values, sheets and lookup content are retained.
+Open [the workspace](http://127.0.0.1:8080). Choose a sample for an instant walkthrough or upload a [synthetic policy](sample-policies/) to exercise the worker. Reopen the run in History to download its original PDF and inspect the saved report.
+
+**Use synthetic data for review.** Everyone with access shares one history. Read [SECURITY.md](SECURITY.md) before hosting or enabling a model.
+
+## Documentation
+
+| Guide | What it covers |
+|---|---|
+| [Setup](docs/setup.md) | Fresh install, Docker, configuration and sample generation |
+| [Architecture](docs/architecture.md) | Data flow, storage, recovery and design trade-offs |
+| [Extraction and rating](docs/rating.md) | OCR, optional LLM, four worked decisions and coverage limits |
+| [API and reports](docs/api.md) | Upload contract, polling, evidence and result states |
+| [Verification](docs/testing.md) | Automated tests, manual checks and extension workflow |
+| [Operations](docs/operations.md) | Deployment, monitoring, troubleshooting and recovery |
+| [Security](SECURITY.md) | Trust boundaries, data handling and private reporting |
