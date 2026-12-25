@@ -1,0 +1,134 @@
+{
+  "facts": {
+    "vehicle_class": {
+      "value": "Private car",
+      "page": 1
+    },
+    "insurer": {
+      "value": "Go Digit",
+      "page": 1
+    },
+    "previous_insurer": {
+      "value": "Go Digit",
+      "page": 2
+    },
+    "business": {
+      "value": "Renewal",
+      "page": 2,
+      "basis": "Compare current and previous insurers"
+    },
+    "cover": {
+      "value": "SATP",
+      "page": 1
+    },
+    "rto": {
+      "value": "UP78",
+      "page": 1
+    },
+    "cc": {
+      "value": 1086,
+      "page": 1
+    },
+    "year": {
+      "value": null,
+      "page": 1,
+      "basis": "Invalid or missing manufacture year. Registration year retained separately."
+    },
+    "registration_year": {
+      "value": 2019,
+      "page": 1
+    },
+    "age": {
+      "value": null,
+      "page": null
+    },
+    "start_year": {
+      "value": 2026,
+      "page": 1
+    },
+    "make": {
+      "value": "HYUNDAI",
+      "page": 1
+    },
+    "model": {
+      "value": "SANTRO NEW/1.1MT CORPORATE",
+      "page": 1
+    },
+    "fuel": {
+      "value": "Petrol",
+      "page": 1
+    },
+    "ncb": {
+      "value": null,
+      "page": null
+    },
+    "od": {
+      "value": null,
+      "page": null
+    },
+    "tp": {
+      "value": 3466,
+      "page": 2,
+      "basis": "SATP net premium including ancillary covers"
+    },
+    "net": {
+      "value": 3466,
+      "page": 2
+    },
+    "gross": {
+      "value": 4089.88,
+      "page": 2
+    },
+    "basic_tp": {
+      "value": 3416,
+      "page": 2
+    },
+    "addons": {
+      "value": null,
+      "page": null
+    }
+  },
+  "od": {
+    "applicable": false,
+    "rate_percent": null
+  },
+  "tp": {
+    "applicable": true,
+    "rate_percent": 29.5
+  },
+  "status": "resolved",
+  "reason": "Unique lookup under the stated assumptions. Verify OCR and any inferred inputs before use.",
+  "confidence": "medium",
+  "grid": "raters/godigit/march-2026/Large Insurance Brokers Mar'26 - Shared.xlsx",
+  "trace": [
+    {
+      "step": "Local OCR and extraction rules only",
+      "source": "Local extraction"
+    },
+    {
+      "step": "Go Digit • SATP • Renewal. Use supplied grid vintage.",
+      "source": "Policy facts below"
+    },
+    {
+      "step": "business → Renewal",
+      "source": "Compare current and previous insurers"
+    },
+    {
+      "step": "year → null",
+      "source": "Invalid or missing manufacture year. Registration year retained separately."
+    },
+    {
+      "step": "tp → 3466",
+      "source": "SATP net premium including ancillary covers"
+    },
+    {
+      "step": "UP78 → 4WTP cluster UP_Bad",
+      "source": "4W  RTO!B1609:C1609"
+    },
+    {
+      "step": "Petrol 1086 cc → Petrol>1000, age All. Max CD2 = 0.295",
+      "source": "4W SATP!B293:E293"
+    }
+  ],
+  "policy": "pvt-car-satp-go-digit.pdf"
+}

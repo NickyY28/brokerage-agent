@@ -1,0 +1,146 @@
+{
+  "facts": {
+    "vehicle_class": {
+      "value": "Private car",
+      "page": 1
+    },
+    "insurer": {
+      "value": "Reliance",
+      "page": 1
+    },
+    "previous_insurer": {
+      "value": "Reliance",
+      "page": 13
+    },
+    "business": {
+      "value": "Renewal",
+      "page": 13,
+      "basis": "Compare current and previous insurers"
+    },
+    "cover": {
+      "value": "Package",
+      "page": 1
+    },
+    "rto": {
+      "value": "UP16",
+      "page": 2
+    },
+    "cc": {
+      "value": 999,
+      "page": 2
+    },
+    "year": {
+      "value": 2020,
+      "page": 2
+    },
+    "registration_year": {
+      "value": null,
+      "page": null
+    },
+    "age": {
+      "value": 5,
+      "page": 2,
+      "basis": "Approximate calendar age from start year minus manufacture year"
+    },
+    "start_year": {
+      "value": 2025,
+      "page": 2
+    },
+    "make": {
+      "value": "RENAULT",
+      "page": 2
+    },
+    "model": {
+      "value": "KWID 1.0 RXT O",
+      "page": 2
+    },
+    "fuel": {
+      "value": "Petrol",
+      "page": 2,
+      "basis": "Inferred from model and cc • https://www.renault.co.in/cars/kwid-ice-india/configurator.html"
+    },
+    "ncb": {
+      "value": 25,
+      "page": 2
+    },
+    "od": {
+      "value": 4714,
+      "page": 2
+    },
+    "tp": {
+      "value": 2519,
+      "page": 2
+    },
+    "net": {
+      "value": 7233,
+      "page": 2
+    },
+    "gross": {
+      "value": 8535,
+      "page": 2
+    },
+    "basic_tp": {
+      "value": null,
+      "page": null
+    },
+    "addons": {
+      "value": "Nil Depreciation IGST (@18%) 1302.00, Consumable Expenses, Engine Protector, Loss of Personal Belongings, Key Protect cover, Emergency Medical Assistance, Assistance cover- 24/7 RSA",
+      "page": 2
+    }
+  },
+  "od": {
+    "applicable": true,
+    "rate_percent": 17.5
+  },
+  "tp": {
+    "applicable": true,
+    "rate_percent": null
+  },
+  "status": "resolved",
+  "reason": "Unique lookup under the stated assumptions. Verify OCR and any inferred inputs before use.",
+  "confidence": "medium",
+  "grid": "raters/reliance-indusind/feb-2026/Reliance Broking Premier  FEB 26 Grid.xlsx",
+  "trace": [
+    {
+      "step": "Local OCR and extraction rules only",
+      "source": "Local extraction"
+    },
+    {
+      "step": "Reliance • Package • Renewal. Use supplied grid vintage.",
+      "source": "Policy facts below"
+    },
+    {
+      "step": "business → Renewal",
+      "source": "Compare current and previous insurers"
+    },
+    {
+      "step": "age → 5",
+      "source": "Approximate calendar age from start year minus manufacture year"
+    },
+    {
+      "step": "fuel → Petrol",
+      "source": "Inferred from model and cc • https://www.renault.co.in/cars/kwid-ice-india/configurator.html"
+    },
+    {
+      "step": "UP16 → NORTH / Delhi (insurer region)",
+      "source": "RTO List!A1253:E1253"
+    },
+    {
+      "step": "RENAULT KWID → SMALL. The old business table uses fuel and region.",
+      "source": "Make Model wise segment!A397:C397"
+    },
+    {
+      "step": "Delhi → Delhi, Petrol/Bifuel/Comp = 22.5% on OD only. Sheet caption Jan-26 inside Feb-26 workbook.",
+      "source": "PRIVATE CAR COMP, SAOD & STP!C11 • B11, C2:E2, H2"
+    },
+    {
+      "step": "999 < 1000 cc → subtract 5 percentage points → 17.5%",
+      "source": "PRIVATE CAR COMP, SAOD & STP!H3"
+    },
+    {
+      "step": "Multiple covers, no standalone ZD or Tyre / RTI bundle identified. EW is a separate product.",
+      "source": "PRIVATE CAR COMP, SAOD & STP!H4:H6"
+    }
+  ],
+  "policy": "pvt-car-comprehensive-reliance.pdf"
+}

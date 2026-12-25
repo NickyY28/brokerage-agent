@@ -1,0 +1,140 @@
+{
+  "facts": {
+    "vehicle_class": {
+      "value": null,
+      "page": null
+    },
+    "insurer": {
+      "value": "Tata AIG",
+      "page": 1
+    },
+    "previous_insurer": {
+      "value": "Tata AIG",
+      "page": 11
+    },
+    "business": {
+      "value": "Renewal",
+      "page": 11,
+      "basis": "Compare current and previous insurers"
+    },
+    "cover": {
+      "value": "SATP",
+      "page": 1
+    },
+    "rto": {
+      "value": "DL09",
+      "page": 4
+    },
+    "cc": {
+      "value": 998,
+      "page": 4
+    },
+    "year": {
+      "value": 2011,
+      "page": 4
+    },
+    "registration_year": {
+      "value": null,
+      "page": null
+    },
+    "age": {
+      "value": null,
+      "page": null
+    },
+    "start_year": {
+      "value": null,
+      "page": null
+    },
+    "make": {
+      "value": "MARUTI",
+      "page": 4
+    },
+    "model": {
+      "value": "ZEN ESTILO",
+      "page": 4
+    },
+    "fuel": {
+      "value": "CNG",
+      "page": 4
+    },
+    "ncb": {
+      "value": null,
+      "page": null
+    },
+    "od": {
+      "value": null,
+      "page": null
+    },
+    "tp": {
+      "value": 2154,
+      "page": 5
+    },
+    "net": {
+      "value": 2154,
+      "page": 5
+    },
+    "gross": {
+      "value": 2542,
+      "page": 5
+    },
+    "basic_tp": {
+      "value": 2094,
+      "page": 5
+    },
+    "addons": {
+      "value": null,
+      "page": null
+    }
+  },
+  "od": {
+    "applicable": false,
+    "rate_percent": null
+  },
+  "tp": {
+    "applicable": true,
+    "rate_percent": null
+  },
+  "status": "unsupported",
+  "reason": "No authoritative make/model → Type crosswalk or complete incremental rule. A base cell alone cannot prove a payable rate.",
+  "confidence": "low",
+  "grid": "raters/tata-aig/march-2026/Tata AIG Standard Grid_Communication_Mar'26_F_v2_0212.xlsx",
+  "trace": [
+    {
+      "step": "Local OCR and extraction rules only",
+      "source": "Local extraction"
+    },
+    {
+      "step": "Tata AIG • SATP • Renewal. Use supplied grid vintage.",
+      "source": "Policy facts below"
+    },
+    {
+      "step": "business → Renewal",
+      "source": "Compare current and previous insurers"
+    },
+    {
+      "step": "Payout % for Pvt Car- SATP on Net Premium; Package and SAOD on OD premium",
+      "source": "General Guidelines!C7:C10"
+    },
+    {
+      "step": "Renewal, CNG, SATP → 7 candidate rows. Type and cluster still required.",
+      "source": "Pvtcar!G5:BP565"
+    },
+    {
+      "step": "DL09 → DELHI - IN NCR / SOUTH WEST DELHI (geography only)",
+      "source": "Large Insurance Brokers Mar'26 - Shared.xlsx • CV RTO Mapping!A248:C248"
+    },
+    {
+      "step": "Delhi base values 0.38 (V511, V515, V519, V523, V527, V531, V535) cannot establish eligibility or incremental GWP payout.",
+      "source": "Pvtcar!V5 • F3 • General Guidelines!C5"
+    },
+    {
+      "step": "Delhi check values across NCB and business slabs: 0. These checks do not establish the payable percentage.",
+      "source": "pci checks!P3 • A186:P199, A690:P703"
+    },
+    {
+      "step": "No authoritative make/model → Type crosswalk or complete incremental rule. A base cell alone cannot prove a payable rate.",
+      "source": "Decision withheld"
+    }
+  ],
+  "policy": "pvt-car-satp-tata-aig.pdf"
+}

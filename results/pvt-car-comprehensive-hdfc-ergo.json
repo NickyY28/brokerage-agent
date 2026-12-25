@@ -1,0 +1,142 @@
+{
+  "facts": {
+    "vehicle_class": {
+      "value": "Private car",
+      "page": 1
+    },
+    "insurer": {
+      "value": "HDFC ERGO",
+      "page": 1
+    },
+    "previous_insurer": {
+      "value": "Tata AIG",
+      "page": 1
+    },
+    "business": {
+      "value": "Rollover",
+      "page": 1,
+      "basis": "Compare current and previous insurers"
+    },
+    "cover": {
+      "value": "Package",
+      "page": 1
+    },
+    "rto": {
+      "value": "HR26",
+      "page": 1
+    },
+    "cc": {
+      "value": 1493,
+      "page": 1
+    },
+    "year": {
+      "value": 2023,
+      "page": 1
+    },
+    "registration_year": {
+      "value": null,
+      "page": null
+    },
+    "age": {
+      "value": 3,
+      "page": 1,
+      "basis": "Approximate calendar age from start year minus manufacture year"
+    },
+    "start_year": {
+      "value": 2026,
+      "page": 1
+    },
+    "make": {
+      "value": "MAHINDRA",
+      "page": 1
+    },
+    "model": {
+      "value": "BOLERO NEO-N10 (R)",
+      "page": 1
+    },
+    "fuel": {
+      "value": "Diesel",
+      "page": 1,
+      "basis": "Inferred from model and cc • https://auto.mahindra.com/suv/bolero-neo-n10-%28r%29-diesel/NEOM082718116085.html"
+    },
+    "ncb": {
+      "value": 25,
+      "page": 3
+    },
+    "od": {
+      "value": 8053,
+      "page": 1
+    },
+    "tp": {
+      "value": 3816,
+      "page": 1
+    },
+    "net": {
+      "value": 11869,
+      "page": 1
+    },
+    "gross": {
+      "value": 14005,
+      "page": 1
+    },
+    "basic_tp": {
+      "value": null,
+      "page": null
+    },
+    "addons": {
+      "value": null,
+      "page": null
+    }
+  },
+  "od": {
+    "applicable": true,
+    "rate_percent": 15
+  },
+  "tp": {
+    "applicable": true,
+    "rate_percent": null
+  },
+  "status": "resolved",
+  "reason": "Unique lookup under the stated assumptions. Verify OCR and any inferred inputs before use.",
+  "confidence": "medium",
+  "grid": "raters/hdfc-ergo/feb-2025/Pvt Car New Grid Eff 1st Feb'25 (HDFC ergo) 1.pdf",
+  "trace": [
+    {
+      "step": "Local OCR and extraction rules only",
+      "source": "Local extraction"
+    },
+    {
+      "step": "HDFC ERGO • Package • Rollover. Use supplied grid vintage.",
+      "source": "Policy facts below"
+    },
+    {
+      "step": "business → Rollover",
+      "source": "Compare current and previous insurers"
+    },
+    {
+      "step": "age → 3",
+      "source": "Approximate calendar age from start year minus manufacture year"
+    },
+    {
+      "step": "fuel → Diesel",
+      "source": "Inferred from model and cc • https://auto.mahindra.com/suv/bolero-neo-n10-%28r%29-diesel/NEOM082718116085.html"
+    },
+    {
+      "step": "HR26 → HARYANA - IN NCR / GURGAON (geography only)",
+      "source": "Large Insurance Brokers Mar'26 - Shared.xlsx • CV RTO Mapping!A746:C746"
+    },
+    {
+      "step": "HR26 prefix → Haryana (state code convention) → Zone 2",
+      "source": "p. 2 • Haryana row, Zone-2"
+    },
+    {
+      "step": "Diesel → Non-petrol, NCB. Use OD ₹8053 as the challenge slab proxy for GWP.",
+      "source": "p. 1 • slab and fuel notes"
+    },
+    {
+      "step": "Package column 2 → 15.00% on OD. No separate TP rate published.",
+      "source": "p. 1 • Zone 2 • <10k"
+    }
+  ],
+  "policy": "pvt-car-comprehensive-hdfc-ergo.pdf"
+}
