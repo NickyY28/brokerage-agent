@@ -1,28 +1,22 @@
 name: Trigger auto deployment for broker-agent-api
 
-# When this action will be executed
 on:
-  # Automatically trigger it when detected changes in repo
   push:
-    branches: 
-      [ main ]
-    paths:
-    - '**'
-    - '.github/workflows/broker-agent-api-AutoDeployTrigger-7cac8d21-6cf3-4d54-85d7-e87cee0f3024.yml'
+    branches: [main]
 
-  # Allow manual trigger 
-  workflow_dispatch:      
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    permissions: 
-      id-token: write #This is required for requesting the OIDC JWT Token
-      contents: read #Required when GH token is used to authenticate with private repo
+
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - name: Checkout to the branch
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Azure Login
         uses: azure/login@v2
@@ -35,15 +29,8 @@ jobs:
         uses: azure/container-apps-deploy-action@v2
         with:
           appSourcePath: ${{ github.workspace }}
-          _dockerfilePathKey_: _dockerfilePath_
-          _targetLabelKey_: _targetLabel_
-          registryUrl: 
-          registryUsername: ${{ secrets.BROKERAGENTAPI_REGISTRY_USERNAME }}
-          registryPassword: ${{ secrets.BROKERAGENTAPI_REGISTRY_PASSWORD }}
+          acrName: brokeragentregistry
+          dockerfilePath: Dockerfile
           containerAppName: broker-agent-api
           resourceGroup: broker-agent-rg
-          imageToBuild: default/[parameters('containerAppName')]:${{ github.sha }}
-          _buildArgumentsKey_: |
-            _buildArgumentsValues_
-
-
+          imageToBuild: brokeragentregistry.azurecr.io/broker-agent-api:${{ github.sha }}
