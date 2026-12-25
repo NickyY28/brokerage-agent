@@ -1,0 +1,9 @@
+.env*
+*.sqlite*
+.DS_Store
+*.traineddata
+.git
+node_modules/
+dist/
+.nx/
+.local/
