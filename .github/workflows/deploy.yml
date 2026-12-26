@@ -1,0 +1,59 @@
+name: Auto Deploy
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+concurrency:
+  group: broker-agent-deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: brokeragentregistry.azurecr.io/broker-agent-api:${{ github.sha }}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout to the branch
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.BROKERAGENTAPI_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.BROKERAGENTAPI_AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.BROKERAGENTAPI_AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build image and deploy API
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}
+          acrName: brokeragentregistry
+          dockerfilePath: Dockerfile
+          containerAppName: broker-agent-api
+          resourceGroup: broker-agent-rg
+          imageToBuild: ${{ env.IMAGE }}
+
+      - name: Deploy Worker
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          acrName: brokeragentregistry
+          containerAppName: broker-agent-worker
+          resourceGroup: broker-agent-rg
+          imageToDeploy: ${{ env.IMAGE }}
+
+      - name: Update DB init job image
+        run: |
+          az containerapp job update \
+            --name broker-agent-db-init \
+            --resource-group broker-agent-rg \
+            --image "$IMAGE" \
+            --output none
