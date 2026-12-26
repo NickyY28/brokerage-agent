@@ -1,6 +1,7 @@
+import { validate } from "./validation";
 import Excel from "exceljs";
 import mupdf from "mupdf";
-import { readFileSync, globSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { basename } from "node:path";
 import { states, regions } from "@/libs/engine/regions";
 import type { Report } from "@/libs/core/report";
@@ -15,7 +16,11 @@ const folders: Record<string, string> = {
 const cards = new Map(
   Object.entries(folders).map(([name, folder]) => [
     name,
-    globSync("raters/" + folder + "/*/*").find((f) => /\.(xlsx|pdf)$/.test(f))!,
+    readdirSync("raters/" + folder, { recursive: true, encoding: "utf8" })
+      .map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => /^[^/]+\/[^/]+\.(xlsx|pdf)$/.test(file))
+      .sort()
+      .map((file) => "raters/" + folder + "/" + file)[0],
   ]),
 );
 type Row = { i: number; c: (string | number | null)[] };
@@ -320,6 +325,7 @@ async function reliance(f: Values, log: Log) {
 }
 
 async function tata(f: Values, log: Log): Promise<never> {
+  need(f, "business", "fuel", "rto");
   const grid = await sheet("Tata AIG", "Pvtcar");
   log(
     String(
@@ -387,6 +393,7 @@ async function tata(f: Values, log: Log): Promise<never> {
 }
 
 export async function resolve(facts: Facts): Promise<Report> {
+  facts = validate(structuredClone(facts));
   const f: Values = Object.fromEntries(
     Object.entries(facts).map(([k, v]) => [k, v.value]),
   );
@@ -409,9 +416,29 @@ export async function resolve(facts: Facts): Promise<Report> {
       "Unique lookup under the stated assumptions. Verify OCR and any inferred inputs before use.",
   };
   try {
+    for (const [key, fact] of Object.entries(facts)) {
+      if (!fact.issue) continue;
+      log(
+        key + " - " + fact.issue,
+        fact.page ? "Policy p. " + fact.page : "See field evidence",
+      );
+      if (
+        ["insurer", "cover", "vehicle_class"].includes(key) ||
+        (company === "HDFC ERGO" &&
+          key === "business" &&
+          !["Petrol", "EV", "Electric", "Hybrid"].includes(String(f.fuel)))
+      )
+        throw new Gap("Unverified " + key, "ambiguous");
+    }
+    if (!f.insurer)
+      throw new Gap(
+        "Extraction incomplete: issuing insurer not identified. No grid selected.",
+        "ambiguous",
+      );
     if (f.vehicle_class === "Other")
       throw new Gap("Outside private car scope.");
-    if (!result.grid) throw new Gap("No supported issuing insurer identified.");
+    if (!result.grid)
+      throw new Gap("No supplied commission grid for " + company + ".");
     need(f, "cover");
     log(
       company +
@@ -423,8 +450,7 @@ export async function resolve(facts: Facts): Promise<Report> {
       "Policy facts below",
     );
     for (const [k, v] of Object.entries(facts)) {
-      if (v.conflicts) throw new Gap("Contradictory " + k, "ambiguous");
-      if (v.basis) log(k + " → " + v.value, v.basis);
+      if (v.basis) log(k + " - " + (v.value ?? v.rawValue ?? "unverified"), v.basis);
     }
     const resolvers: Record<string, typeof digit> = {
       "Go Digit": digit,

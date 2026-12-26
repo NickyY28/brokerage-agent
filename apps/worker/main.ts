@@ -2,7 +2,7 @@ import { configuration } from "@/libs/engine/llm";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { Worker } from "bullmq";
-import { db, workerConnection, name, enqueue, closeQueue } from "@/libs/core/server";
+import { db, connection, name, enqueue, queue } from "@/libs/core/server";
 import { schema, type Report } from "@/libs/core/report";
 
 function analyse(pdf: Uint8Array, progress: (stage: string) => void) {
@@ -38,7 +38,6 @@ function analyse(pdf: Uint8Array, progress: (stage: string) => void) {
 }
 
 configuration();
-const connection = workerConnection();
 const worker = new Worker<{ id: string }>(
   name,
   async (job) => {
@@ -120,6 +119,6 @@ sync();
 process.on("SIGTERM", async () => {
   clearInterval(timer);
   await worker.close();
-  await closeQueue(connection);
+  await queue.close();
   await db.$disconnect();
 });

@@ -65,7 +65,7 @@ test("conflicts and unknown insurers", async () => {
     "ambiguous",
   );
   assert.equal(
-    (await resolve(parse(["Example Insurance"]))).status,
+    (await resolve(parse(["Insurer: Example Insurance"]))).status,
     "unsupported",
   );
 });
@@ -123,11 +123,11 @@ test("SDK uses the configured route, model and key, and rejects fabricated evide
         LLM_API_KEY: "test-key",
       })!;
       const docs = [
-        "Go Digit General Insurance\nPrivate Car Liability Only Policy\nRTO UP78\nCC: 950\nPropulsion Gasoline",
+        "Go Digit General Insurance\nPrivate Car Liability Only Policy\nRTO UP78\nCC: 950\nPropulsion uses Gasoline",
       ];
       const fuel = {
         field: "fuel",
-        quote: "Propulsion Gasoline",
+        quote: "Propulsion uses Gasoline",
         value: "Gasoline",
         page: 1,
       };
@@ -153,9 +153,38 @@ test("SDK uses the configured route, model and key, and rejects fabricated evide
         ],
       });
       assert.equal((await analyseText(docs, config)).status, "ambiguous");
+      reply = JSON.stringify({
+        fields: [
+          { field: "od", page: 1, quote: "OD Premium: -8053", value: "8053" },
+          { field: "ncb", page: 1, quote: "NCB: 90%", value: "90" },
+          {
+            field: "rto",
+            page: 1,
+            quote: "Registration No: HR-12",
+            value: "HR-12",
+          },
+          {
+            field: "cc",
+            page: 1,
+            quote: "Engine Capacity: 2026",
+            value: "2026",
+          },
+        ],
+      });
+      const flagged = await analyseText(
+        [
+          "Insurer: HDFC ERGO\nPolicy Type: Comprehensive\nOD Premium: -8053\nNCB: 90%\nRegistration No: HR-123\nEngine Capacity: 2026",
+        ],
+        config,
+      );
+      assert.equal(flagged.status, "ambiguous");
+      assert.equal(flagged.facts.od.value, null);
+      assert.equal(flagged.facts.rto.value, null);
+      assert.equal(flagged.facts.ncb.state, "suspicious");
+      assert.equal(flagged.facts.cc.value, 2026);
       reply = "blocked";
       const fallback = await analyseText(
-        [docs[0].replace("Propulsion Gasoline", "Fuel Type Petrol")],
+        [docs[0].replace("Propulsion uses Gasoline", "Fuel Type Petrol")],
         config,
       );
       assert.match(fallback.trace[0].step, /AWS account verification/);

@@ -1,7 +1,5 @@
 import { existsSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
-import { name, redisConnection } from "@/libs/core/redis";
-import { Cluster } from "ioredis";
 import { Queue } from "bullmq";
 
 if (process.env.NODE_ENV === "development") process.loadEnvFile(".env");
@@ -12,19 +10,26 @@ if (!process.env.DATABASE_URL || !process.env.REDIS_URL)
   throw Error("DATABASE_URL and REDIS_URL are required");
 
 const db = new PrismaClient();
-const endpoint = process.env.REDIS_URL;
-const producer = redisConnection(endpoint, "queue");
-const queue = new Queue(name, { connection: producer });
+const url = new URL(process.env.REDIS_URL);
 
-function workerConnection() {
-  return redisConnection(endpoint, "worker");
-}
+const connection = {
+  host: url.hostname,
+  port: Number(url.port || 6379),
+  username: decodeURIComponent(url.username) || undefined,
+  password: decodeURIComponent(url.password) || undefined,
+  tls: url.protocol === "rediss:" ? {} : undefined,
+  db: Number(url.pathname.slice(1) || 0),
+};
 
-async function closeQueue(connection: ReturnType<typeof workerConnection>) {
-  await queue.close();
-  if (producer instanceof Cluster) producer.disconnect();
-  if (connection instanceof Cluster) connection.disconnect();
-}
+const name = "broker-agent";
+
+const queue = new Queue(name, {
+  connection: {
+    ...connection,
+    maxRetriesPerRequest: 1,
+    enableOfflineQueue: false,
+  },
+});
 
 async function runStage(id: string) {
   try {
@@ -52,7 +57,7 @@ async function enqueue(id: string) {
       backoff: { type: "exponential", delay: 2000 },
       removeOnComplete: true,
       removeOnFail: true,
-    }
+    },
   );
 }
 
@@ -64,4 +69,4 @@ const summary = {
   insurer: true,
 } as const;
 
-export { runStage, db, workerConnection, name, enqueue, summary, closeQueue };
+export { runStage, db, connection, name, enqueue, summary, queue };

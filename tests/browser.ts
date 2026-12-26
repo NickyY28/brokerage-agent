@@ -30,6 +30,7 @@ function testUrl(source: string | undefined, service: string, target: string) {
 }
 for (const k of [
   "NODE_ENV",
+  "REVIEW_PASSWORD",
   "LLM_BASE_URL",
   "LLM_MODEL",
   "LLM_API_KEY",
@@ -72,13 +73,13 @@ const model = createServer(async (req, res) => {
   let body = "";
   for await (const part of req) body += part;
   await sleep(2000);
-  const fields = body.includes("Propulsion Gasoline")
+  const fields = body.includes("Propulsion uses Gasoline")
     ? [
         {
           field: "fuel",
           page: 1,
           value: "Gasoline",
-          quote: "Propulsion Gasoline",
+          quote: "Propulsion uses Gasoline",
         },
       ]
     : [];
@@ -124,7 +125,7 @@ try {
         "Registration No: UP-78-XX-9876",
         "Make: Honda",
         "Model: CITY",
-        "Propulsion Gasoline",
+        "Propulsion uses Gasoline",
         "Cubic Capacity: 950",
         "Year of Manufacture: 2018",
         "Net Premium: 3456",
@@ -145,7 +146,7 @@ try {
   assert.match(await page.innerText(".progress"), /Worker offline|Waiting/);
   launch("worker");
   await page
-    .getByText("Checking missing fields with the model")
+    .getByText("Checking missing and flagged fields with the model")
     .waitFor({ timeout: 15000 });
   await page.waitForSelector(".metrics");
   assert.match(await page.innerText(".metrics"), /15%/);

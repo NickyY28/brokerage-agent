@@ -5,23 +5,37 @@ import { configuration, enrich, type Config } from "@/libs/engine/llm";
 type Progress = (stage: string) => void;
 function modelError(e: unknown) {
   const status = (e as { status?: number })?.status;
-  if (
-    status === 403 &&
-    e instanceof Error &&
-    /account is currently being verified/i.test(e.message)
-  )
-    return "Bedrock access denied (403). AWS account verification is pending.";
-  if (status === 403 || status === 401)
+  if (status) {
+    // Never display raw provider messages, which can echo policy text or credentials.
+    const err = e as {
+      error?: { code?: string; message?: string };
+      headers?: Headers;
+      request_id?: string;
+    };
+    const id = err.headers?.get?.("x-amzn-requestid") ?? err.request_id;
+    const reason =
+      status === 403 &&
+      /account is currently being verified/i.test(err.error?.message ?? "")
+        ? "AWS account verification is pending"
+        : err.error?.message === "Operation not allowed"
+          ? "Operation not allowed"
+          : status === 401 || status === 403
+            ? "Access denied"
+            : status === 429
+              ? "Rate limited"
+              : "Request rejected";
+    const code = err.error?.code;
     return (
-      "Model access denied (" +
-      status +
-      "). Check credentials, model access and region."
+      [
+        "Model HTTP " + status,
+        reason,
+        code && /^[a-z_]{2,45}$/.test(code) ? code : null,
+        id && /^[\da-f-]{16,64}$/i.test(id) ? "Request ID " + id : null,
+      ]
+        .filter(Boolean)
+        .join(" | ") + "."
     );
-  if (status === 429) return "Model request rate limited (429).";
-  if (status === 400 || status === 404)
-    return (
-      "Model request rejected (" + status + "). Check the model and endpoint."
-    );
+  }
   return "Model unavailable or invalid response.";
 }
 export async function analyseText(
@@ -34,7 +48,7 @@ export async function analyseText(
   let note = "Local OCR and extraction rules only";
   if (config) {
     try {
-      progress?.("Checking missing fields with the model");
+      progress?.("Checking missing and flagged fields with the model");
       const accepted = await enrich(facts, docs, config);
       note =
         accepted === undefined

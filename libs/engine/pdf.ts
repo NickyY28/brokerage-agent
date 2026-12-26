@@ -1,3 +1,4 @@
+import { tablePairs } from "./layout";
 import mupdf from "mupdf";
 import { createWorker, PSM, OEM } from "tesseract.js";
 import { resolve } from "node:path";
@@ -21,8 +22,15 @@ export async function pages(
     for (let i = 0; i < doc.countPages(); i++) {
       onPage?.(i + 1, doc.countPages());
       const page = doc.loadPage(i);
-      const st = page.toStructuredText("preserve-whitespace");
+      const st = page.toStructuredText("preserve-whitespace,preserve-images");
       let text = st.asText();
+      const pairs = tablePairs(st);
+      let imageArea = 0;
+      st.walk({
+        onImageBlock([a, b, c, d]) {
+          imageArea += (c - a) * (d - b);
+        },
+      });
       st.destroy();
       const [x, y, x2, y2] = page.getBounds();
       const size = Math.max(x2 - x, y2 - y);
@@ -55,11 +63,13 @@ export async function pages(
         }
       }
       try {
-        if (text.trim().length < 100)
+        const mixed = imageArea > 0.22 * (x2 - x) * (y2 - y);
+        const sparse = text.replace(/[^a-z0-9]/gi, "").length < 65;
+        if (mixed || sparse || text.includes("\uFFFD\uFFFD"))
           text = text.trim() + "\n" + (await recognize(false));
         if (/Vehicle Registration No|Final Premium/i.test(text))
           text += "\n" + (await recognize(true));
-        out.push(text);
+        out.push([text, ...pairs].join("\n"));
       } finally {
         page.destroy();
       }

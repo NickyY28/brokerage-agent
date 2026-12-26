@@ -332,6 +332,18 @@ function Analysis({ report: r }: { report: Report }) {
               <b>
                 {f.value ?? "—"}
                 {f.basis ? " *" : ""}
+                {f.issue && (
+                  <small style={{ display: "block", color: "#874510" }}>
+                    {f.state} {f.rawValue ? "(" + f.rawValue + ") " : ""}
+                    {f.issue}
+                    {f.conflicts?.map((c, i) => (
+                      <small style={{ display: "block" }} key={i}>
+                        {c.value ?? "Unknown"}{" "}
+                        {c.page ? "(p. " + c.page + ")" : ""}
+                      </small>
+                    ))}
+                  </small>
+                )}
               </b>
               <i>{f.page ? "p. " + f.page : ""}</i>
             </div>

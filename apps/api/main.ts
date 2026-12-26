@@ -4,11 +4,14 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve, basename } from "node:path";
+import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { db, enqueue, summary, runStage } from "@/libs/core/server";
 import { schema } from "@/libs/core/report";
 
+const password = process.env.REVIEW_PASSWORD;
 const production = process.env.NODE_ENV === "production";
+if (production && !password) throw Error("Production requires REVIEW_PASSWORD");
 const samples = new Map(
   readdirSync("results")
     .filter((f) => f.endsWith(".json"))
@@ -73,6 +76,19 @@ app.use((req, res, next) => {
     "Content-Security-Policy":
       "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
   });
+  if (password) {
+    const expected = Buffer.from(
+      "Basic " + Buffer.from("reviewer:" + password).toString("base64"),
+    );
+    const actual = Buffer.from(req.headers.authorization || "");
+    if (
+      expected.length !== actual.length ||
+      !timingSafeEqual(expected, actual)
+    ) {
+      res.set("WWW-Authenticate", 'Basic realm="Broker Agent"').sendStatus(401);
+      return;
+    }
+  }
   if (req.get("sec-fetch-site") === "cross-site" && req.method !== "GET") {
     res.sendStatus(403);
     return;

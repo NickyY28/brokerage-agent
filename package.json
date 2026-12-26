@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "dev": "NODE_ENV=development concurrently -k 'tsx watch apps/api/main.ts' 'tsx watch apps/worker/main.ts'",
+    "dev": "node scripts/dev.mjs",
     "build": "prisma generate && tsc --noEmit && nx run-many -t build",
     "start": "NODE_ENV=production concurrently -k 'node dist/api.mjs' 'node dist/worker.mjs'",
     "db:up": "docker compose up -d --wait && prisma db push",
