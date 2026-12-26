@@ -21,7 +21,7 @@ const connection = {
   db: Number(url.pathname.slice(1) || 0),
 };
 
-const name = "broker-agent";
+const name = "{broker-agent}";
 
 const queue = new Queue(name, {
   connection: {
@@ -57,7 +57,7 @@ async function enqueue(id: string) {
       backoff: { type: "exponential", delay: 2000 },
       removeOnComplete: true,
       removeOnFail: true,
-    },
+    }
   );
 }
 
