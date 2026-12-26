@@ -21,6 +21,7 @@
     "concurrently": "^9.2.5",
     "exceljs": "^4.4.0",
     "express": "^5.2.1",
+    "ioredis": "5.11.1",
     "mupdf": "^1.28.6",
     "openai": "^6.49.0",
     "react": "^19.2.0",
