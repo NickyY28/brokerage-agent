@@ -46,7 +46,7 @@ export function issuer(raw: string) {
     return null;
   return (
     brand(name) ??
-    (/^[a-z][a-z &.'()-]{1,75}\b(?:insurance|assurance)\b(?: company| co\.?| ltd| limited| india| corporation)*$/i.test(
+    (/^[a-z][a-z &.'()-]{1,75}\b(?:insurance|assurance|insurer)\b(?: company| co\.?| ltd| limited| india| corporation)*$/i.test(
       name,
     )
       ? name.toUpperCase()
@@ -59,6 +59,11 @@ export function parse(input: string[]) {
     [page, ...adjacent(page)]
       .flatMap((s) => s.split("\n").map(canonicalize))
       .join("\n")
+      // OCR can merge the registration and the adjacent policy end date.
+      .replace(
+        /(^RTO: [^\n]+?) +to +(?=\d{1,2}[ -][a-z]{3,9}[ -]\d{4}\b)/gim,
+        "$1\nTo ",
+      )
       .replace(/^[ \t]+/gm, "")
       .replace(
         /^(?:type of policy|coverage type|cover type)\b/gim,
@@ -303,15 +308,22 @@ export function parse(input: string[]) {
   }
   find(
     "addons",
-    /add[ -]?on cover\/s opted([^\f]{0,450}?)total own damage premium/,
+    /add[ -]?on(?: cover\/s| covers?)(?: opted| selected)?[ :|-]*([^\f]{1,600}?)(?=\b(?:total )?(?:own damage|od) premium\b)/,
     (v) =>
       v
         .split("\n")
         .filter((s) =>
-          /depreciation|expenses|protect|belongings|assistance|tyre|invoice|rsa/i.test(
+          /depreciation|expenses|protect|belongings|assistance|tyre|invoice|\b(?:rsa|rti|zd)\b/i.test(
             s,
           ),
         )
+        .map((line) =>
+          line
+            .split(/\s+(?:\(?IRDA|IGST\b)/i)[0]
+            .trim()
+            .replace(/(\d),(?=\d)/g, "$1"),
+        )
+        .filter((line, i, all) => line && all.indexOf(line) === i)
         .join(", "),
   );
   return derive(validate(f));

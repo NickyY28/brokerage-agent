@@ -397,3 +397,52 @@ time {
     animation: none;
   }
 }
+.citation {
+  font: 13px/1.6 monospace;
+  color: #68569a;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.evidence summary {
+  cursor: pointer;
+  color: #5641af;
+}
+.evidence[open] {
+  background: #f3f1fa;
+  padding: 12px;
+  border-radius: 8px;
+}
+.evidence div {
+  border-top: 1px solid #dad6ec;
+  padding: 6px 0;
+  color: #20213b;
+}
+.evidence mark {
+  background: #fff0ae;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.fact .state,
+.fact .basis {
+  display: block;
+  font: normal 12px/1.5 system-ui;
+  color: #59566e;
+}
+.fact .state {
+  text-transform: capitalize;
+}
+.page-link {
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .fact {
+    gap: 8px;
+  }
+  .fact span {
+    overflow-wrap: anywhere;
+  }
+  .columns > * {
+    min-width: 0;
+  }
+}

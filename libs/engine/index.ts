@@ -38,18 +38,29 @@ function modelError(e: unknown) {
   }
   return "Model unavailable or invalid response.";
 }
+export type ExtractionEvent =
+  | { outcome: "skipped" }
+  | { outcome: "returned"; fields: string[] }
+  | { outcome: "fallback"; status?: number };
+
 export async function analyseText(
   docs: string[],
   config?: Config,
   progress?: Progress,
+  observe?: (event: ExtractionEvent) => void,
 ) {
   progress?.("Extracting policy fields");
   const facts = parse(docs);
   let note = "Local OCR and extraction rules only";
   if (config) {
+    let event: ExtractionEvent;
     try {
       progress?.("Checking missing and flagged fields with the model");
       const accepted = await enrich(facts, docs, config);
+      event =
+        accepted === undefined
+          ? { outcome: "skipped" }
+          : { outcome: "returned", fields: accepted };
       note =
         accepted === undefined
           ? "Local extraction complete. No model request."
@@ -57,8 +68,13 @@ export async function analyseText(
             ? "Page-verified model fields: " + accepted.join(", ")
             : "No model fields passed verification";
     } catch (error) {
+      event = {
+        outcome: "fallback",
+        status: (error as { status?: number })?.status,
+      };
       note = modelError(error) + " Used local evidence only.";
     }
+    observe?.(event);
   }
   progress?.("Checking rate tables and footnotes");
   const result = await resolve(facts);

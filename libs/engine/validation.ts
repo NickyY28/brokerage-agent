@@ -38,7 +38,13 @@ export function pairable(label: string, value: string) {
         !/^(19|20)\d\d$/.test(value)
       );
     case "rto":
-      return registration(value) !== null;
+      return (
+        registration(value.replace(/ +\/ +[a-z][a-z .()-]*$/i, "")) !== null
+      );
+    case "cover":
+      return /^(?:comprehensive|package|liability only|saod|satp|stand[ -]?alone (?:tp|od|third party|own damage))\b/i.test(
+        value,
+      );
     case "ncb":
       return /^[+-]?\d{1,3} *%$/.test(value);
     case "age":

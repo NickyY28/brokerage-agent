@@ -253,7 +253,7 @@ function Detail() {
           </p>
         </section>
       ) : report ? (
-        <Analysis report={report} />
+        <Analysis key={id} report={report} />
       ) : (
         <p role="status">
           {status === "invalid"
@@ -264,7 +264,68 @@ function Detail() {
     </>
   );
 }
+function Source({ source, gridId }: { source: string; gridId?: string }) {
+  const { id } = detail.useParams();
+  const samples = root.useLoaderData().samples;
+  const [cells, setCells] = useState<{ address: string; value: string }[]>();
+  const [message, setMessage] = useState("");
+  const page = /^(Policy )?p\. (\d+)/.exec(source);
+  const match = /(?:^|• )([^!•]+)!([A-Z]+\d+(?::[A-Z]+\d+)?)/.exec(source);
+  if (page && (page[1] || gridId))
+    return (
+      <a
+        target="_blank"
+        rel="noopener"
+        href={
+          (page[1] ? "/runs/" + id + "/pdf" : "/grid/" + gridId) +
+          "?view=1#page=" +
+          page[2]
+        }
+      >
+        {source} ↗
+      </a>
+    );
+  if (!match || !gridId) return <>{source}</>;
+  const book =
+    match[1] === "CV RTO Mapping"
+      ? samples.find((s) => s.insurer === "Go Digit")?.id
+      : gridId;
+  if (!book) return <>{source}</>;
+  const query = new URLSearchParams({ sheet: match[1], range: match[2] });
+  return (
+    <details
+      className="evidence"
+      onToggle={async (e) => {
+        if (!e.currentTarget.open || cells || message === "Loading cells…")
+          return;
+        setMessage("Loading cells…");
+        try {
+          const res = await fetch("/grid/" + book + "/cells?" + query);
+          if (!res.ok) throw Error();
+          setCells(await res.json());
+          setMessage("");
+        } catch {
+          setMessage(
+            "Preview unavailable for this range. Open the workbook to inspect it.",
+          );
+        }
+      }}
+    >
+      <summary>{source}</summary>
+      {message && <p role="status">{message}</p>}
+      {cells?.map((c) => (
+        <div key={c.address}>
+          <mark>{c.address}</mark> {c.value || "Blank"}
+        </div>
+      ))}
+      <a href={"/grid/" + book} download>
+        Download workbook ↓
+      </a>
+    </details>
+  );
+}
 function Analysis({ report: r }: { report: Report }) {
+  const { id } = detail.useParams();
   const grid = root
     .useLoaderData()
     .samples.find((s) => s.insurer === r.facts.insurer.value);
@@ -319,19 +380,24 @@ function Analysis({ report: r }: { report: Report }) {
             {r.trace.map((t, i) => (
               <li key={i}>
                 {t.step}
-                <code>{t.source}</code>
+                <div className="citation">
+                  <Source source={t.source} gridId={grid?.id} />
+                </div>
               </li>
             ))}
           </ol>
         </section>
         <section>
           <h2>Policy facts</h2>
+          <p>Open a page number to check the original PDF.</p>
           {Object.entries(r.facts).map(([key, f]) => (
             <div className="fact" key={key}>
               <span>{key.replaceAll("_", " ")}</span>
               <b>
                 {f.value ?? "—"}
                 {f.basis ? " *" : ""}
+                {f.state && <small className="state">{f.state}</small>}
+                {f.basis && <small className="basis">{f.basis}</small>}
                 {f.issue && (
                   <small style={{ display: "block", color: "#874510" }}>
                     {f.state} {f.rawValue ? "(" + f.rawValue + ") " : ""}
@@ -345,7 +411,23 @@ function Analysis({ report: r }: { report: Report }) {
                   </small>
                 )}
               </b>
-              <i>{f.page ? "p. " + f.page : ""}</i>
+              {f.page && (
+                <a
+                  className="page-link"
+                  target="_blank"
+                  rel="noopener"
+                  href={
+                    "/runs/" +
+                    id +
+                    "/pdf?view=1#page=" +
+                    f.page +
+                    "&search=" +
+                    encodeURIComponent(String(f.value ?? ""))
+                  }
+                >
+                  p. {f.page} ↗
+                </a>
+              )}
             </div>
           ))}
           <p>

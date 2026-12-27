@@ -12,7 +12,12 @@ import {
   type Facts,
 } from "@/libs/engine/extract";
 
-export type Config = { baseURL: string; model: string; apiKey: string };
+export type Config = {
+  baseURL: string;
+  model: string;
+  apiKey: string;
+  generate?: (instruction: string, input: unknown) => Promise<unknown>;
+};
 
 export function configuration(env = process.env): Config | undefined {
   const { LLM_BASE_URL: baseURL, LLM_MODEL: model, LLM_API_KEY: apiKey } = env;
@@ -44,6 +49,7 @@ export async function complete(
   instruction: string,
   input: unknown,
 ) {
+  if (config.generate) return config.generate(instruction, input);
   const client = new OpenAI({
     baseURL: config.baseURL,
     apiKey: config.apiKey,

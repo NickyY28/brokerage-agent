@@ -132,8 +132,8 @@ async function digit(f: Values, log: Log) {
         "ambiguous",
       );
     }
-  if (typeof c[5] !== "number" || c[5] <= 0)
-    throw new Gap("Blank or zero CD2 does not confirm eligibility.");
+  if (typeof c[5] !== "number" || c[5] < 0)
+    throw new Gap("Missing or invalid Max CD2.");
   return Number((c[5] * 100).toFixed(5));
 }
 
@@ -308,8 +308,8 @@ async function reliance(f: Values, log: Log) {
   const addons = String(f.addons ?? "");
   if (
     !addons ||
-    /tyre|invoice/i.test(addons) ||
-    (/depreciation/i.test(addons) && !addons.includes(","))
+    /tyre|invoice|\brti\b/i.test(addons) ||
+    (/depreciation|\bzd\b/i.test(addons) && !addons.includes(", "))
   )
     throw new Gap(
       "Cannot rule out standalone ZD or Tyre / RTI adjustment. " +
@@ -459,7 +459,7 @@ export async function resolve(facts: Facts): Promise<Report> {
       "Tata AIG": tata,
     };
     const rate = await resolvers[company](f, log);
-    if (!(rate > 0 && rate <= 100))
+    if (!(rate > 0 && rate <= 100) && !(company === "Go Digit" && rate === 0))
       throw new Gap("No positive supported payout.");
     result[company === "Go Digit" ? "tp" : "od"].rate_percent = rate;
   } catch (e) {

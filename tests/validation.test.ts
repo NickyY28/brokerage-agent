@@ -27,6 +27,21 @@ test("amount validation never turns a negative into a positive", () => {
   }
   assert.equal(parse(["OD Premium: ₹1,23,456.50"]).od.value, 123456.5);
 });
+test("merged expiry column does not invalidate a plate or hide conflicts", () => {
+  const row = "Registration No: UP-78-QA-9005 To 28 Feb 2027 Midnight";
+  assert.equal(parse([row]).rto.value, "UP78");
+  assert.equal(parse([row, "RTO: UP16"]).rto.value, null);
+});
+test("add-ons terminate at normalized OD premium and exclude later text", () => {
+  const facts = parse([
+    "Add-on Cover/s opted\nNil Depreciation: 1,500\nEngine Protector: 200\nTotal Own Damage Premium: 4714\nTyre protection brochure",
+  ]);
+  assert.equal(
+    facts.addons.value,
+    "Nil Depreciation: 1500, Engine Protector: 200",
+  );
+  assert.equal(facts.addons.page, 1);
+});
 test("registration uses the full token", () => {
   for (const [raw, expected] of [
     ["HR-123", null],
@@ -95,4 +110,69 @@ test("only a disputed field used by the rule blocks rating", async () => {
   assert.equal(r.facts.ncb.state, "conflicting");
   assert.equal(r.tp.rate_percent, 15);
   assert.equal((await analyseText([base + "\nCC: 1250"])).status, "ambiguous");
+});
+
+test("schedule labels bind to the correct carrier and normalize combined vehicle fields", () => {
+  const f = parse([
+    "Go Digit\nMotor insurance | Private car policy schedule\nPrevious insurer\nTata AIG\nMake / Model\nMaruti Suzuki Alto K10\nRegistration / RTO\nUP-78 / Kanpur\nCoverage\nStandalone Third Party (SATP)\nNet premium (before tax)\nINR 1,800",
+  ]);
+  assert.equal(f.insurer.value, "Go Digit");
+  assert.equal(f.previous_insurer.value, "Tata AIG");
+  assert.equal(f.cover.value, "SATP");
+  assert.equal(f.rto.value, "UP78");
+  assert.equal(f.make.value, "MARUTI SUZUKI");
+  assert.equal(f.model.value, "ALTO K10");
+  assert.equal(f.net.value, 1800);
+  assert.equal(
+    parse(["Previous Insurer\nGo Digit\nMotor insurance schedule"]).insurer
+      .value,
+    null,
+  );
+  assert.equal(parse(["Registration / RTO\nDL09C / Delhi"]).rto.value, "DL09");
+  assert.equal(parse(["Vehicle No: DL09C"]).rto.value, null);
+});
+test("explicit zero Max CD2 is a rate, not an absent grid cell", async () => {
+  const report = await analyseText([
+    "Insurer: Go Digit\nPolicy Type: SATP\nFuel: CNG\nCC: 950\nRTO: UP78",
+  ]);
+  assert.equal(report.status, "resolved");
+  assert.deepEqual(report.tp, { applicable: true, rate_percent: 0 });
+  assert.deepEqual(report.od, { applicable: false, rate_percent: null });
+  assert.ok(report.trace.some((t) => t.source.endsWith("B289:E289")));
+});
+test("model fallback and accepted fields are distinguishable", async () => {
+  const events: unknown[] = [];
+  const config = {
+    model: "test",
+    apiKey: "unused",
+    baseURL: "http://localhost",
+    generate: async () => {
+      throw Object.assign(Error("unavailable"), { status: 403 });
+    },
+  };
+  await analyseText(["Insurer: Go Digit"], config, undefined, (e) =>
+    events.push(e),
+  );
+  await analyseText(
+    ["Propulsion uses Gasoline"],
+    {
+      ...config,
+      generate: async () => ({
+        fields: [
+          {
+            field: "fuel",
+            value: "Gasoline",
+            page: 1,
+            quote: "Propulsion uses Gasoline",
+          },
+        ],
+      }),
+    },
+    undefined,
+    (e) => events.push(e),
+  );
+  assert.deepEqual(events, [
+    { outcome: "fallback", status: 403 },
+    { outcome: "returned", fields: ["fuel"] },
+  ]);
 });

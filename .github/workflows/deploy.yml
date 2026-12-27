@@ -14,7 +14,36 @@ env:
   IMAGE: brokeragentregistry.azurecr.io/broker-agent-api:${{ github.sha }}
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare local test dependencies
+        run: |
+          npm install -g pnpm@10.28.2
+          cp .env.example .env
+          pnpm install --frozen-lockfile
+          mkdir -p tessdata
+          curl -fsSL https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata -o tessdata/eng.traineddata
+          echo '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2  tessdata/eng.traineddata' | sha256sum -c -
+      - name: Verify build, decisions and recovery
+        run: |
+          pnpm build
+          pnpm test
+          pnpm benchmark synthetic
+          pnpm exec playwright install --with-deps chromium --only-shell
+          pnpm test:browser
+
   build-and-deploy:
+    needs: verify
     runs-on: ubuntu-latest
 
     permissions:

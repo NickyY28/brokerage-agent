@@ -12,9 +12,16 @@ import assert from "node:assert/strict";
 const project = "broker-agent-test-" + randomBytes(6).toString("hex");
 const port = Number(process.env.TEST_API_PORT ?? 18140);
 const base = "http://127.0.0.1:" + port;
+// Docker reassigns a random host port on restart. Reserve one for this test.
+const probe = createServer();
+probe.listen(0, "127.0.0.1");
+await once(probe, "listening");
+const address = probe.address();
+assert.ok(address && typeof address !== "string");
+await new Promise<void>((resolve) => probe.close(() => resolve()));
 Object.assign(process.env, {
   PG_HOST_PORT: "0",
-  REDIS_HOST_PORT: "0",
+  REDIS_HOST_PORT: String(address.port),
   PORT: String(port),
 });
 function testUrl(source: string | undefined, service: string, target: string) {
@@ -64,7 +71,9 @@ async function stop(p: ChildProcess) {
   p.kill();
   await exited;
 }
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: process.env.TEST_BROWSER_CHANNEL,
+});
 const model = createServer(async (req, res) => {
   let body = "";
   for await (const part of req) body += part;
@@ -106,9 +115,13 @@ try {
     "5432",
   );
   process.env.REDIS_URL = testUrl(process.env.REDIS_URL, "redis", "6379");
-  execFileSync("pnpm", ["exec", "prisma", "db", "push", "--skip-generate"], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    process.execPath,
+    ["node_modules/prisma/build/index.js", "db", "push", "--skip-generate"],
+    {
+      stdio: "inherit",
+    },
+  );
   const api = await start();
   const doc = await PDFDocument.create();
   doc
@@ -154,13 +167,19 @@ try {
     await queue.close();
     if ("disconnect" in connection) connection.disconnect();
   }
-  launch("worker");
+  const worker = launch("worker");
   await page
     .getByText("Checking missing and flagged fields with the model")
     .waitFor({ timeout: 15000 });
   await page.waitForSelector(".metrics");
   assert.match(await page.innerText(".metrics"), /15%/);
   assert.match(await page.innerText("ol"), /LLM extraction/);
+  assert.match(
+    (await page.locator(".page-link").first().getAttribute("href")) ?? "",
+    /view=1#page=1/,
+  );
+  await page.locator(".evidence summary").first().click();
+  await page.locator(".evidence mark").first().waitFor();
   await page.close();
   await stop(api);
   await start();
@@ -179,6 +198,38 @@ try {
   assert.ok(
     await mobile.evaluate(() => document.body.scrollWidth <= innerWidth),
   );
+  // Lose Redis while the database is healthy, then recover on a new worker.
+  await stop(worker);
+  compose("stop", "redis");
+  const ids = await Promise.all(
+    Array.from({ length: 5 }, async (_, i) => {
+      const upload = await fetch(base + "/runs?filename=batch-" + i + ".pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: new Uint8Array(data),
+        signal: AbortSignal.timeout(15000),
+      });
+      assert.equal(upload.status, 202);
+      return (await upload.json()).id as string;
+    }),
+  );
+  assert.equal(new Set(ids).size, 5);
+  compose("up", "-d", "--wait", "redis");
+  launch("worker");
+  const pending = new Set(ids);
+  for (let i = 0; i < 120 && pending.size; i++) {
+    await sleep(1000);
+    for (const id of pending) {
+      const reply = await fetch(
+        base + "/trpc/run?input=" + encodeURIComponent(JSON.stringify(id)),
+      );
+      const run = (await reply.json()).result.data;
+      if (run.status === "queued") continue;
+      assert.equal(run.report.tp.rate_percent, 15);
+      pending.delete(id);
+    }
+  }
+  assert.equal(pending.size, 0, "all five uploads must recover");
   assert.equal(
     (
       await mobile.request.post(base + "/runs", {

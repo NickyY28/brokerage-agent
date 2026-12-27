@@ -44,7 +44,7 @@ Expect `OK`. On Linux, `sha256sum -c -` also works. Stop on a mismatch and check
 
 ## 3. Restore missing sample reports
 
-Check for four JSON files in `results/`. This directory is ignored by the repository. The API reads it at boot, the report tests enumerate it and Docker copies it into the image. An empty folder silently removes sample coverage from the tests.
+Check for four tracked JSON files in `results/`. The API reads them at boot, the report tests enumerate them and Docker copies them into the image.
 
 If any are missing, run this once before starting the API or building the image. It uses local extraction, preserves existing files and writes only bundled sample outputs. For a deliberate comparison against old reports, use a separate working directory with the same inputs and dependencies.
 

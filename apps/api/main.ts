@@ -113,9 +113,13 @@ app.post(
   },
 );
 app.get("/runs/:id/pdf", async (req, res) => {
+  const preview = req.query.view === "1";
+  if (preview) res.type("application/pdf").set("Content-Disposition", "inline");
   const sample = samples.get(req.params.id);
   if (sample?.policy) {
-    res.download(resolve("sample-policies", basename(sample.policy)));
+    const path = resolve("sample-policies", basename(sample.policy));
+    if (preview) res.sendFile(path);
+    else res.download(path);
     return;
   }
   const row = await db.run.findUnique({
@@ -126,7 +130,8 @@ app.get("/runs/:id/pdf", async (req, res) => {
     res.sendStatus(404);
     return;
   }
-  res.attachment("policy.pdf").send(Buffer.from(row.policy));
+  if (!preview) res.attachment("policy.pdf");
+  res.send(Buffer.from(row.policy));
 });
 app.get("/grid/:id", (req, res) => {
   const path = samples.get(req.params.id)?.grid;
@@ -134,7 +139,67 @@ app.get("/grid/:id", (req, res) => {
     res.sendStatus(404);
     return;
   }
-  res.download(resolve(path));
+  if (req.query.view === "1" && path.endsWith(".pdf"))
+    res.sendFile(resolve(path));
+  else res.download(resolve(path));
+});
+// Only bundled workbooks are eligible. Never accept a filesystem path from the client.
+const workbooks = new Map<string, Promise<import("exceljs").Workbook>>();
+app.get("/grid/:id/cells", async (req, res) => {
+  const path = samples.get(req.params.id)?.grid;
+  const { sheet, range } = req.query;
+  if (
+    !path?.endsWith(".xlsx") ||
+    typeof sheet !== "string" ||
+    typeof range !== "string" ||
+    !/^[A-Z]{1,2}[1-9]\d{0,4}(:[A-Z]{1,2}[1-9]\d{0,4})?$/.test(range)
+  ) {
+    res.sendStatus(400);
+    return;
+  }
+  if (!workbooks.has(path)) {
+    workbooks.set(
+      path,
+      import("exceljs")
+        .then(({ default: Excel }) =>
+          new Excel.Workbook().xlsx.readFile(resolve(path)),
+        )
+        .catch((error) => {
+          workbooks.delete(path);
+          throw error;
+        }),
+    );
+  }
+  const tab = (await workbooks.get(path)!).getWorksheet(sheet);
+  if (!tab) {
+    res.sendStatus(404);
+    return;
+  }
+  const bounds = range.split(":").map((address) => {
+    const letters = address.match(/^[A-Z]+/)![0];
+    return {
+      col: [...letters].reduce((n, c) => 26 * n + c.charCodeAt(0) - 64, 0),
+      row: Number(address.slice(letters.length)),
+    };
+  });
+  const [a, b = a] = bounds;
+  if (
+    a.row > b.row ||
+    a.col > b.col ||
+    b.row > tab.rowCount ||
+    b.col > tab.columnCount ||
+    (b.row - a.row + 1) * (b.col - a.col + 1) > 64
+  ) {
+    res.sendStatus(422);
+    return;
+  }
+  const cells = [];
+  for (let i = a.row; i <= b.row; i++)
+    for (let j = a.col; j <= b.col; j++) {
+      const cell = tab.getCell(i, j);
+      cells.push({ address: cell.address, value: cell.text });
+    }
+  res.json(cells);
 });
 const server = createServer(app);
 if (process.env.NODE_ENV === "development") {

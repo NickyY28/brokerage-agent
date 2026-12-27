@@ -1,0 +1,248 @@
+[
+  {
+    "file": "01-digit-petrol-1197.pdf",
+    "sha256": "c282b8894c1147d4fb210cdde28356036f0cae77046c74bc1ec187a8ba1a8ab4",
+    "split": "dev",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 1197,
+      "year": 2021,
+      "fuel": "Petrol",
+      "net": 3466,
+      "od": null,
+      "ncb": null,
+      "make": "MARUTI SUZUKI",
+      "model": "SWIFT VXI"
+    },
+    "decision": [
+      "resolved",
+      null,
+      29.5
+    ]
+  },
+  {
+    "file": "02-digit-petrol-998.pdf",
+    "sha256": "fb5b6e8ae9c0ba882dd94ee909320ebd01c55785eed159a1a9de865a8c7a9f9d",
+    "split": "holdout",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 998,
+      "year": 2020,
+      "fuel": "Petrol",
+      "net": 2094,
+      "od": null,
+      "ncb": null,
+      "make": "MARUTI SUZUKI",
+      "model": "WAGON R LXI"
+    },
+    "decision": [
+      "resolved",
+      null,
+      15
+    ]
+  },
+  {
+    "file": "03-digit-cng-zero.pdf",
+    "sha256": "a2e38ace06767b26e849f2d9fd74b7086185fc3c346ddee117c17593cfc080dd",
+    "split": "dev",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 998,
+      "year": 2022,
+      "fuel": "CNG",
+      "net": 2154,
+      "od": null,
+      "ncb": null,
+      "make": "MARUTI SUZUKI",
+      "model": "WAGON R CNG"
+    },
+    "decision": [
+      "resolved",
+      null,
+      0
+    ]
+  },
+  {
+    "file": "04-digit-diesel-1997.pdf",
+    "sha256": "f5b5ed56bd89641340ba91f3fd56e98b4ff181a3bb583f1ce27984a9a6c92225",
+    "split": "holdout",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 1997,
+      "year": 2023,
+      "fuel": "Diesel",
+      "net": 7897,
+      "od": null,
+      "ncb": null,
+      "make": "MAHINDRA",
+      "model": "XUV700 MX"
+    },
+    "decision": [
+      "resolved",
+      null,
+      30
+    ]
+  },
+  {
+    "file": "05-digit-missing-fuel.pdf",
+    "sha256": "a9caff724551bd7e99ee80c042c5b26461dfb48b40f87a8e24881ac526330999",
+    "split": "dev",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 1197,
+      "year": 2021,
+      "fuel": null,
+      "net": 3416,
+      "od": null,
+      "ncb": null,
+      "make": "EXAMPLE MOTORS",
+      "model": "TEST HATCHBACK"
+    },
+    "decision": [
+      "ambiguous",
+      null,
+      null
+    ]
+  },
+  {
+    "file": "06-digit-cc-boundary.pdf",
+    "sha256": "78654cb2fc022a5c5cb705d8408bc2d1a8c95c5d179ce715abe3d2ad1290e42f",
+    "split": "dev",
+    "facts": {
+      "insurer": "Go Digit",
+      "previous_insurer": "Go Digit",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "UP78",
+      "cc": 1000,
+      "year": 2022,
+      "fuel": "Petrol",
+      "net": 2094,
+      "od": null,
+      "ncb": null,
+      "make": "EXAMPLE MOTORS",
+      "model": "TEST 1000"
+    },
+    "decision": [
+      "unsupported",
+      null,
+      null
+    ]
+  },
+  {
+    "file": "07-hdfc-alternate.pdf",
+    "sha256": "8304f7d2e1cd01f8658df9f6237d785ea215666a7c3d0a6e968cd028bb536f06",
+    "split": "holdout",
+    "facts": {
+      "insurer": "HDFC ERGO",
+      "previous_insurer": "Tata AIG",
+      "business": "Rollover",
+      "cover": "Package",
+      "rto": "HR26",
+      "cc": 1197,
+      "year": 2022,
+      "fuel": "Petrol",
+      "net": 8916,
+      "od": 5500,
+      "ncb": 25,
+      "make": "MARUTI SUZUKI",
+      "model": "BALENO DELTA"
+    },
+    "decision": [
+      "resolved",
+      15,
+      null
+    ]
+  },
+  {
+    "file": "08-reliance-exception.pdf",
+    "sha256": "abc15a8a49e2068df5159e6ff1f5d46e23bcc64a39452658f17a103d53c602ce",
+    "split": "dev",
+    "facts": {
+      "insurer": "Reliance",
+      "previous_insurer": "Reliance",
+      "business": "Renewal",
+      "cover": "Package",
+      "rto": "UP16",
+      "cc": 999,
+      "year": 2021,
+      "fuel": "Petrol",
+      "net": 6794,
+      "od": 4700,
+      "ncb": 25,
+      "make": "RENAULT",
+      "model": "KWID 1.0 RXT"
+    },
+    "decision": null
+  },
+  {
+    "file": "09-tata-base-candidate.pdf",
+    "sha256": "0a2b4367c668486b64c1baebaa04aaa872f6743b302ed114de8618c08bc1ac7b",
+    "split": "dev",
+    "facts": {
+      "insurer": "Tata AIG",
+      "previous_insurer": "Tata AIG",
+      "business": "Renewal",
+      "cover": "SATP",
+      "rto": "DL09",
+      "cc": 998,
+      "year": 2020,
+      "fuel": "CNG",
+      "net": 2154,
+      "od": null,
+      "ncb": null,
+      "make": "MARUTI SUZUKI",
+      "model": "WAGON R CNG"
+    },
+    "decision": [
+      "unsupported",
+      null,
+      null
+    ]
+  },
+  {
+    "file": "10-unknown-insurer.pdf",
+    "sha256": "f1247dc907fdfd66cb7ea7588cec88a8be8286caf01a3a3ff440a61ea3ddb2e8",
+    "split": "holdout",
+    "facts": {
+      "insurer": "EXAMPLE TEST INSURER",
+      "previous_insurer": "EXAMPLE TEST INSURER",
+      "business": "Renewal",
+      "cover": "Package",
+      "rto": "HR26",
+      "cc": 1197,
+      "year": 2022,
+      "fuel": "Petrol",
+      "net": 9916,
+      "od": 6500,
+      "ncb": 20,
+      "make": "HYUNDAI",
+      "model": "I20 SPORTZ"
+    },
+    "decision": [
+      "unsupported",
+      null,
+      null
+    ]
+  }
+]

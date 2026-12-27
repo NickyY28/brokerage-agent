@@ -38,10 +38,14 @@ export const fieldAliases = {
     "Vehicle No",
     "Number Plate",
     "Registration Mark",
+    "Registration / RTO",
   ],
   cc: [
     "CC",
     "Cubic Capacity",
+    "Engine CC",
+    "C.C.",
+    "CC / KW",
     "Engine Capacity",
     "Engine Displacement",
     "Engine Size",
@@ -55,7 +59,13 @@ export const fieldAliases = {
     "Claim-free Discount",
     "No Claim Bonus (NCB)",
   ],
-  cover: ["Policy Type", "Type of Policy", "Coverage Type", "Cover Type"],
+  cover: [
+    "Policy Type",
+    "Type of Policy",
+    "Coverage Type",
+    "Cover Type",
+    "Coverage",
+  ],
   business: ["Business Type", "Business"],
   year: [
     "Manufacture Year",
@@ -83,7 +93,7 @@ export const fieldAliases = {
     "Net TP Premium",
     "Total TP Premium",
   ],
-  net: ["Net Premium", "Total Package Premium"],
+  net: ["Net Premium", "Total Package Premium", "Net Premium (before tax)"],
   gross: [
     "Gross Premium",
     "Total Premium",

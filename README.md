@@ -2,9 +2,15 @@
 
 Review private-car brokerage from a policy PDF and the [supplied commission grids](raters/). Open a decision to check the policy pages, mapping rows, rate cells and exceptions behind each percentage. [Challenge brief](challenge.md)
 
+[Hosted workspace](https://broker-agent-api.livelystone-090bacf4.centralindia.azurecontainerapps.io) · [Local benchmark results and limitations](docs/benchmarks.md)
+
 ## Run locally
 
-Use Node 22.18+ on the 22.x line, pnpm 10.28.2 and Docker Compose. From the project root, follow [first-time setup](docs/setup.md) for environment variables, OCR data and sample reports. A fresh checkout may omit `results/`, which the API requires at startup.
+Use Node 22.18+ on the 22.x line, pnpm 10.28.2 and Docker Compose. Follow [first-time setup](docs/setup.md) for environment variables and OCR data. Four sample reports are tracked in `results/`.
+
+For an isolated local review, run `pnpm build` then `pnpm preview`. Open [the preview](http://127.0.0.1:18145). It uses a dedicated PostgreSQL volume and Redis container with local extraction only. Stop with `node scripts/preview.mjs --stop`. Keep the ignored `.local/preview-db-key` for subsequent sessions.
+
+For development with hot reload, use the configured database and Redis services.
 
 ~~~sh
 pnpm db:up

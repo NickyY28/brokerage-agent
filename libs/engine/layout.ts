@@ -16,16 +16,39 @@ const isValue = (s: string) =>
 // Retain the previous-carrier label when a PDF puts its value on a separate line.
 // Otherwise the detached company name can be mistaken for the issuing header.
 export function contextualize(text: string) {
-  return text
-    .replace(
-      /previous insurance details:\s*name of (?:the )?insurer:/gi,
-      "Previous Insurer:",
-    )
-    .replace(
-      /^[ \t]*(?:previous|prior|last) insurer(?: name)?[ :|-]*\r?\n(?:[ \t]*\r?\n)*[ \t]*([^\r\n]+)/gim,
-      (original, value: string) =>
-        isValue(value.trim()) ? "Previous Insurer: " + value.trim() : original,
-    );
+  return (
+    text
+      // Some schedules append a vehicle series before the city in the RTO column.
+      // Do not truncate a partial plate in a standalone registration field.
+      .replace(
+        /^((?:Registration *\/ *RTO|RTO code)[ :\t]*\s*)([a-z]{2}-?\d{2})[a-z](?= +\/ +[a-z][a-z .()-]*$)/gim,
+        "$1$2",
+      )
+      .replace(
+        /previous insurance details:\s*name of (?:the )?insurer:/gi,
+        "Previous Insurer:",
+      )
+      .replace(
+        /^[ \t]*(?:previous|prior|last) insurer(?: name)?[ :|-]*\r?\n(?:[ \t]*\r?\n)*[ \t]*([^\r\n]+)/gim,
+        (original, value: string) =>
+          isValue(value.trim())
+            ? "Previous Insurer: " + value.trim()
+            : original,
+      )
+      // A bare issuer needs a nearby policy title, not just a matching brand.
+      .replace(
+        /^(Go Digit|HDFC ERGO|Tata AIG|Reliance|[a-z][a-z .&-]{2,60} Insurer)[ \t]*\r?\n\s*(?=Motor (?:vehicle |insurance |policy )|Private car policy)/gim,
+        (all, name: string) =>
+          /previous|prior|last insurer/i.test(name)
+            ? all
+            : "Insurer: " + name + "\n",
+      )
+      .replace(
+        /^Make *\/ *Model[ :|\t]*(?:\r?\n\s*)?(Maruti Suzuki|Land Rover|Mercedes Benz|[a-z]+ Motors|Mahindra|Renault|Hyundai|Toyota|Honda|Tata|Kia|Maruti|Ford|Skoda|Volkswagen) +([a-z0-9][a-z0-9 .&()-]{0,64})$/gim,
+        (_all, make: string, model: string) =>
+          "Make: " + make + "\nModel: " + model,
+      )
+  );
 }
 
 export function adjacent(text: string) {
