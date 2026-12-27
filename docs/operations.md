@@ -4,7 +4,7 @@
 
 ## Choose a runtime
 
-The API serves the browser and the worker consumes jobs. Both must point at the same PostgreSQL database and Redis database index. Use separate services per environment because the queue name `broker-agent` is fixed. Keep the original `raters/`, `sample-policies/`, `results/` and English OCR data with the release.
+The API serves the browser and the worker consumes jobs. Both must point at the same PostgreSQL database and Redis database index. Use separate services per environment because the queue name `{broker-agent}` is fixed. The braces keep BullMQ keys in one Redis Cluster slot. Hosts ending in .redis.azure.net default to OSS Cluster mode (database 0). Set ?cluster=false for standalone or proxy endpoints and ?cluster=true for other OSS Cluster hosts. Deploy API and worker together. The worker restores pending database rows on startup and every 30 seconds. Keep the original `raters/`, `sample-policies/`, `results/` and English OCR data with the release.
 
 ### Compiled processes on one host
 

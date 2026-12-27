@@ -1,8 +1,9 @@
+import { redisConnection } from "@/libs/core/redis";
 import { configuration } from "@/libs/engine/llm";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { Worker } from "bullmq";
-import { db, connection, name, enqueue, queue } from "@/libs/core/server";
+import { db, queueConnection, name, enqueue, queue } from "@/libs/core/server";
 import { schema, type Report } from "@/libs/core/report";
 
 function analyse(pdf: Uint8Array, progress: (stage: string) => void) {
@@ -38,6 +39,7 @@ function analyse(pdf: Uint8Array, progress: (stage: string) => void) {
 }
 
 configuration();
+const connection = redisConnection(process.env.REDIS_URL!, "worker");
 const worker = new Worker<{ id: string }>(
   name,
   async (job) => {
@@ -88,9 +90,11 @@ async function recover() {
   for (const { id } of pending) {
     try {
       await enqueue(id);
-    } catch {
+    } catch (error) {
       console.error(
-        "Redis enqueue failed. Check REDIS_URL and the Redis container. Retrying in 30 seconds.",
+        "Redis recovery failed for",
+        id,
+        error instanceof Error ? error.message : error,
       );
       return;
     }
@@ -120,5 +124,7 @@ process.on("SIGTERM", async () => {
   clearInterval(timer);
   await worker.close();
   await queue.close();
+  if ("disconnect" in connection) connection.disconnect();
+  if ("disconnect" in queueConnection) queueConnection.disconnect();
   await db.$disconnect();
 });

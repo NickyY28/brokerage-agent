@@ -43,12 +43,14 @@ jobs:
           imageToBuild: ${{ env.IMAGE }}
 
       - name: Deploy Worker
-        uses: azure/container-apps-deploy-action@v2
-        with:
-          acrName: brokeragentregistry
-          containerAppName: broker-agent-worker
-          resourceGroup: broker-agent-rg
-          imageToDeploy: ${{ env.IMAGE }}
+        run: |
+          az containerapp update \
+            --name broker-agent-worker \
+            --resource-group broker-agent-rg \
+            --image "$IMAGE" \
+            --command node --args dist/worker.mjs \
+            --min-replicas 1 \
+            --output none
 
       - name: Update DB init job image
         run: |

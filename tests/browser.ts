@@ -1,4 +1,6 @@
 import { createServer } from "node:http";
+import { Queue } from "bullmq";
+import { name, redisConnection } from "@/libs/core/redis";
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -28,12 +30,7 @@ function testUrl(source: string | undefined, service: string, target: string) {
   url.host = binding;
   return url.href;
 }
-for (const k of [
-  "NODE_ENV",
-  "LLM_BASE_URL",
-  "LLM_MODEL",
-  "LLM_API_KEY",
-])
+for (const k of ["NODE_ENV", "LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"])
   delete process.env[k];
 const services: ChildProcess[] = [];
 const compose = (...args: string[]) =>
@@ -143,6 +140,20 @@ try {
   await page.waitForURL("**/runs/*");
   await page.waitForSelector(".progress .spinner");
   assert.match(await page.innerText(".progress"), /Worker offline|Waiting/);
+  // Simulate a lost Redis job while keeping the saved upload in PostgreSQL.
+  const connection = redisConnection(process.env.REDIS_URL, "queue");
+  const queue = new Queue(name, { connection });
+  try {
+    const job = await queue.getJob(
+      new URL(page.url()).pathname.split("/").pop()!,
+    );
+    assert.ok(job, "API must enqueue the upload in the shared queue");
+    await job.remove();
+    await page.getByText(/restore the missing queue job/).waitFor();
+  } finally {
+    await queue.close();
+    if ("disconnect" in connection) connection.disconnect();
+  }
   launch("worker");
   await page
     .getByText("Checking missing and flagged fields with the model")

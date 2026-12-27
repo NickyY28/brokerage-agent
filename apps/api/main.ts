@@ -106,7 +106,9 @@ app.post(
       },
       select: { id: true },
     });
-    await enqueue(id).catch(() => console.error("Awaiting recovery"));
+    await enqueue(id).catch((error) =>
+      console.error("Redis enqueue failed for", id, error.message),
+    );
     res.status(202).json({ id });
   },
 );
