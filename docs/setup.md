@@ -26,7 +26,6 @@ The Compose entrypoint reads the username, password and database name from the d
 | Optional setting | Effect |
 |---|---|
 | `PG_HOST_PORT`, `REDIS_HOST_PORT` | Override the loopback bindings. Update the matching URL ports too. |
-| `REVIEW_PASSWORD` | Enables HTTP Basic for user `reviewer`. Required on the production API. |
 | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | Configure together on the worker or leave all empty. See [model configuration](rating.md). |
 | `LLM_ENABLED=1` | Indicates hybrid mode in a separately configured API. Does not activate inference. |
 | `TEST_API_PORT` | Overrides the browser test API port of 18140. |

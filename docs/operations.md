@@ -9,7 +9,7 @@ The API serves the browser and the worker consumes jobs. Both must point at the 
 ### Compiled processes on one host
 
 1. Provision persistent PostgreSQL and Redis with a no-eviction policy. Restrict network access. Configure TLS for remote connections. The Redis client enables TLS for `rediss://`.
-2. Supply `DATABASE_URL`, `REDIS_URL` and `REVIEW_PASSWORD` through the runtime environment or a private `.env.production`. Production listens on all interfaces. Terminate HTTPS at a trusted ingress and restrict direct access to the application port.
+2. Supply `DATABASE_URL` and `REDIS_URL` through the runtime environment or a private `.env.production`. Production listens on all interfaces. Terminate HTTPS at a trusted ingress and restrict direct access to the application port.
 3. Run `pnpm install --frozen-lockfile` and `pnpm build`. For a fresh database export the intended `DATABASE_URL` in the provisioning shell, then run `pnpm exec prisma db push`. The app's environment loader does not configure a separate Prisma CLI process. Review schema changes and take a backup before touching existing data.
 4. Run `pnpm start` from the project root. It launches both compiled processes with shared environment variables. Monitor both because the launcher stops the companion process when one exits.
 
@@ -19,14 +19,14 @@ Build `docker build -t broker-agent:review .` from the prepared root. The [Docke
 
 | Service | Command | Runtime configuration |
 |---|---|---|
-| API | `node dist/api.mjs` (image default) | Both URLs, `REVIEW_PASSWORD`, optional `PORT` and `LLM_ENABLED=1` for hybrid display |
+| API | `node dist/api.mjs` (image default) | Both URLs, optional `PORT` and `LLM_ENABLED=1` for hybrid display |
 | Worker | `node dist/worker.mjs` | Both URLs and optional three model settings. Keep at least one replica running without ingress. |
 
 For Azure Container Apps or a similar platform, deploy both services from the same image revision. Route HTTPS to the API only, target port 8080 unless overridden. Set CPU and memory limits after timing representative scans. Budget for up to 240 seconds per attempt when planning shutdown. A worker receives SIGTERM, stops recovery and tries to close active work gracefully.
 
 ## Health and diagnosis
 
-`GET /health` only proves that Express responds. Check authenticated history, submit a synthetic PDF and confirm that its stage advances and a report is saved. Track oldest queued age, terminal failures, OCR latency, model fallback frequency and database growth through deployment monitoring. The repository does not provision those alerts.
+`GET /health` only proves that Express responds. Check run history, submit a synthetic PDF and confirm that its stage advances and a report is saved. Track oldest queued age, terminal failures, OCR latency, model fallback frequency and database growth through deployment monitoring. The repository does not provision those alerts.
 
 | Observation | What to check first |
 |---|---|

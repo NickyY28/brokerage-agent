@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Source](../apps/api/main.ts) · [Report schema](../libs/core/report.ts)
 
-All examples assume local development without a review password. On a protected deployment use HTTPS and the shared reviewer credentials. With curl, add `--user reviewer` to prompt for the password.
+The API has no built-in authentication. Anyone who can reach it can upload PDFs and read saved reports. Restrict access at the ingress before using private documents.
 
 ## Follow an upload
 

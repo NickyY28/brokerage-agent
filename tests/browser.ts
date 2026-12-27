@@ -30,7 +30,6 @@ function testUrl(source: string | undefined, service: string, target: string) {
 }
 for (const k of [
   "NODE_ENV",
-  "REVIEW_PASSWORD",
   "LLM_BASE_URL",
   "LLM_MODEL",
   "LLM_API_KEY",

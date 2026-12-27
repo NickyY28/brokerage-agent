@@ -14,7 +14,7 @@ Include the affected release, component, expected and observed behaviour, impact
 
 | Boundary | Current behaviour | Operator responsibility |
 |---|---|---|
-| Browser to API | Production requires a shared Basic password for `reviewer`. Development authentication is optional. `/health` is public. | Require HTTPS, private ingress where possible, rate limits and individual access controls for sensitive use. Rotate shared credentials when access changes. |
+| Browser to API | Anyone who can reach the API can upload PDFs and read saved policies and reports. | Require HTTPS, private ingress where possible, rate limits and individual access controls for sensitive use. |
 | API to PostgreSQL | Original bytes, filenames, extracted facts, quotes and decisions persist. Invalid and failed runs can retain PDFs too. | Restrict roles, encrypt storage and backups, define expiry and deletion procedures, test restoration. |
 | API and worker to Redis | BullMQ carries IDs, progress and job metadata. Development publishes Redis on loopback. | Restrict service access, isolate environments and secure remote connections. |
 | Worker to engine | The child reads untrusted bytes and inherits the worker environment. Process separation limits individual attempt duration. | Apply memory, CPU, filesystem and outbound network restrictions. Minimise worker secrets. |
@@ -33,7 +33,7 @@ Include the affected release, component, expected and observed behaviour, impact
 
 Keep secrets outside frontend variables, image layers and documentation. Prefer separate service secrets so the API can display hybrid mode without receiving a provider key. Avoid sharing resolved Compose configuration or container inspection output. Filenames appear in request URLs and may reach proxy logs. Redact query strings, authorization headers and policy text.
 
-Verify unauthenticated access fails for history, report, PDF and grid routes. Confirm the worker has no public ingress. Define who can delete data, how backups expire and how to handle exported files. The app has no built-in deletion endpoint.
+For private deployments, verify that the ingress blocks unauthorised requests for history, report, PDF and grid routes. Confirm the worker has no public ingress. Define who can delete data, how backups expire and how to handle exported files. The app has no built-in deletion endpoint.
 
 ## If exposure is suspected
 
